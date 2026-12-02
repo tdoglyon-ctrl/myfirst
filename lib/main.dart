@@ -29,6 +29,7 @@ class MyHomePage extends StatefulWidget {
 class _MyHomePageState extends State<MyHomePage> {
   int selectedIndex = 0;
   int _counter = 0;
+  int _counter2 = 0;
   final Set<Marker> _markers = {
     Marker(markerId:MarkerId("first_marker"), position: LatLng(39.2090, -76.0660), 
     infoWindow: InfoWindow(title: "Marker 1", snippet: "test")),
@@ -77,7 +78,7 @@ class _MyHomePageState extends State<MyHomePage> {
                     ),
                   );
                 },
-                child: const Text('Open second screen'),
+                child: const Text('Open Login screen'),
               ),
             ],
           ),
@@ -131,12 +132,16 @@ class _MyHomePageState extends State<MyHomePage> {
             const SizedBox(height: 20),
             const Text('Fish 2:'),
             Text(
-              '$_counter',
+              '$_counter2',
               style: const TextStyle(fontSize: 30),
             ),
-            FloatingActionButton(
-              onPressed: _incrementCounter,
-              child: const Icon(Icons.add),
+            ElevatedButton(
+              onPressed: () {
+                setState(() {
+                  _counter2 = _counter2 + 1;
+                });
+              },
+              child: const Text("+"),
             ),
             SizedBox(
               height: 600,
@@ -156,7 +161,7 @@ class _MyHomePageState extends State<MyHomePage> {
     ];
     return Scaffold(
       appBar: AppBar(
-        title: const Text('My Icon App'),
+        title: const Text('1st screen'),
         backgroundColor: Colors.blue,
       ),
 
@@ -193,38 +198,288 @@ class _MyHomePageState extends State<MyHomePage> {
   }
 }
 
-// SECOND SCREEN
-class SecondScreen extends StatelessWidget {
+// LOGIN SCREEN
+
+class SecondScreen extends StatefulWidget {
   const SecondScreen({super.key});
+
+  @override
+  State<SecondScreen> createState() => _SecondScreenState();
+}
+
+class _SecondScreenState extends State<SecondScreen> {
+  bool isLogin = true;
+  bool hidePassword = true;
+
+  final usernameController = TextEditingController();
+  final emailController = TextEditingController();
+  final passwordController = TextEditingController();
+  final confirmPasswordController = TextEditingController();
+
+  @override
+  void dispose() {
+    usernameController.dispose();
+    emailController.dispose();
+    passwordController.dispose();
+    confirmPasswordController.dispose();
+    super.dispose();
+  }
+
+  void submitForm() {
+    if (usernameController.text.isEmpty ||
+        passwordController.text.isEmpty ||
+        (!isLogin && (emailController.text.isEmpty ||
+            confirmPasswordController.text.isEmpty))) {
+      showMessage('Please fill in all required fields.');
+      return;
+    }
+
+    if (!isLogin &&
+        passwordController.text != confirmPasswordController.text) {
+      showMessage('Passwords do not match!');
+      return;
+    }
+
+    if (!isLogin) {
+      showMessage('Account created successfully!');
+    } else {
+      showMessage('Login button pressed!');
+    }
+  }
+
+  void showMessage(String message) {
+    ScaffoldMessenger.of(context).showSnackBar(
+      SnackBar(content: Text(message)),
+    );
+  }
 
   @override
   Widget build(BuildContext context) {
     return Scaffold(
       appBar: AppBar(
-        title: const Text('Login Page'),
+        title: const Text('Account'),
+        backgroundColor: Colors.blue,
       ),
-      body: Center(
-        child: Stack(
-          alignment: Alignment.center,
-          children: [
-            Image.asset('assets/sunset.png', fit: BoxFit.cover, width: double.infinity),
-            const Text(
-              'Welcome to the second screen!',
-              style: TextStyle(fontSize: 24, color: Colors.white),
-            ),
-            Positioned(
-              bottom: 24,
-              child: ElevatedButton(
-                onPressed: () {
-                  Navigator.pop(context);
-                },
-                child: const Text('Go back!'),
+      body: Stack(
+        fit: StackFit.expand,
+        children: [
+          Image.asset(
+            'assets/sunset.png',
+            fit: BoxFit.cover,
+          ),
+
+          Container(
+            color: Colors.black.withOpacity(0.4),
+          ),
+
+          Center(
+            child: SingleChildScrollView(
+              child: Container(
+                width: 350,
+                padding: const EdgeInsets.all(25),
+                margin: const EdgeInsets.all(20),
+                decoration: BoxDecoration(
+                  color: Colors.white,
+                  borderRadius: BorderRadius.circular(20),
+                  boxShadow: [
+                    BoxShadow(
+                      color: Colors.black.withOpacity(0.3),
+                      blurRadius: 15,
+                      offset: const Offset(0, 5),
+                    ),
+                  ],
+                ),
+
+                child: Column(
+                  mainAxisSize: MainAxisSize.min,
+                  children: [
+                    const Icon(
+                      Icons.account_circle,
+                      size: 75,
+                      color: Colors.blue,
+                    ),
+
+                    const SizedBox(height: 10),
+
+                    Text(
+                      isLogin ? 'Welcome Back!' : 'Create Account',
+                      style: const TextStyle(
+                        fontSize: 27,
+                        fontWeight: FontWeight.bold,
+                      ),
+                    ),
+
+                    const SizedBox(height: 8),
+
+                    Text(
+                      isLogin
+                          ? 'Login to continue'
+                          : 'Sign up to get started',
+                      style: const TextStyle(color: Colors.grey),
+                    ),
+
+                    const SizedBox(height: 25),
+
+                    // LOGIN / SIGN UP SWITCH
+                    Row(
+                      children: [
+                        Expanded(
+                          child: ElevatedButton(
+                            onPressed: () {
+                              setState(() {
+                                isLogin = true;
+                              });
+                            },
+                            style: ElevatedButton.styleFrom(
+                              backgroundColor: isLogin
+                                  ? Colors.blue
+                                  : Colors.grey.shade300,
+                              foregroundColor: isLogin
+                                  ? Colors.white
+                                  : Colors.black,
+                            ),
+                            child: const Text('Login'),
+                          ),
+                        ),
+
+                        const SizedBox(width: 10),
+
+                        Expanded(
+                          child: ElevatedButton(
+                            onPressed: () {
+                              setState(() {
+                                isLogin = false;
+                              });
+                            },
+                            style: ElevatedButton.styleFrom(
+                              backgroundColor: !isLogin
+                                  ? Colors.blue
+                                  : Colors.grey.shade300,
+                              foregroundColor: !isLogin
+                                  ? Colors.white
+                                  : Colors.black,
+                            ),
+                            child: const Text('Sign Up'),
+                          ),
+                        ),
+                      ],
+                    ),
+
+                    const SizedBox(height: 25),
+
+                    // USERNAME
+                    TextField(
+                      controller: usernameController,
+                      decoration: InputDecoration(
+                        labelText: 'Username',
+                        prefixIcon: const Icon(Icons.person),
+                        border: OutlineInputBorder(
+                          borderRadius: BorderRadius.circular(12),
+                        ),
+                      ),
+                    ),
+
+                    const SizedBox(height: 15),
+
+                    // EMAIL (SIGN UP ONLY)
+                    if (!isLogin) ...[
+                      TextField(
+                        controller: emailController,
+                        keyboardType: TextInputType.emailAddress,
+                        decoration: InputDecoration(
+                          labelText: 'Email',
+                          prefixIcon: const Icon(Icons.email),
+                          border: OutlineInputBorder(
+                            borderRadius: BorderRadius.circular(12),
+                          ),
+                        ),
+                      ),
+
+                      const SizedBox(height: 15),
+                    ],
+
+                    // PASSWORD
+                    TextField(
+                      controller: passwordController,
+                      obscureText: hidePassword,
+                      decoration: InputDecoration(
+                        labelText: 'Password',
+                        prefixIcon: const Icon(Icons.lock),
+                        suffixIcon: IconButton(
+                          icon: Icon(
+                            hidePassword
+                                ? Icons.visibility
+                                : Icons.visibility_off,
+                          ),
+                          onPressed: () {
+                            setState(() {
+                              hidePassword = !hidePassword;
+                            });
+                          },
+                        ),
+                        border: OutlineInputBorder(
+                          borderRadius: BorderRadius.circular(12),
+                        ),
+                      ),
+                    ),
+
+                    // CONFIRM PASSWORD (SIGN UP ONLY)
+                    if (!isLogin) ...[
+                      const SizedBox(height: 15),
+
+                      TextField(
+                        controller: confirmPasswordController,
+                        obscureText: hidePassword,
+                        decoration: InputDecoration(
+                          labelText: 'Confirm Password',
+                          prefixIcon: const Icon(Icons.lock_outline),
+                          border: OutlineInputBorder(
+                            borderRadius: BorderRadius.circular(12),
+                          ),
+                        ),
+                      ),
+                    ],
+
+                    const SizedBox(height: 25),
+
+                    // SUBMIT BUTTON
+                    SizedBox(
+                      width: double.infinity,
+                      height: 50,
+                      child: ElevatedButton(
+                        onPressed: submitForm,
+                        style: ElevatedButton.styleFrom(
+                          backgroundColor: Colors.blue,
+                          foregroundColor: Colors.white,
+                          shape: RoundedRectangleBorder(
+                            borderRadius: BorderRadius.circular(12),
+                          ),
+                        ),
+                        child: Text(
+                          isLogin ? 'LOGIN' : 'CREATE ACCOUNT',
+                          style: const TextStyle(
+                            fontSize: 16,
+                            fontWeight: FontWeight.bold,
+                          ),
+                        ),
+                      ),
+                    ),
+
+                    const SizedBox(height: 10),
+
+                    TextButton(
+                      onPressed: () {
+                        Navigator.pop(context);
+                      },
+                      child: const Text('Go Back'),
+                    ),
+                  ],
+                ),
               ),
             ),
-          ],
-        ),
+          ),
+        ],
       ),
     );
   }
 }
-
