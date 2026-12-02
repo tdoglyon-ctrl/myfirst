@@ -33,6 +33,10 @@ class _MyHomePageState extends State<MyHomePage> {
     Marker(markerId:MarkerId("first_marker"), position: LatLng(39.2090, -76.0660), 
     infoWindow: InfoWindow(title: "Marker 1", snippet: "test")),
   };
+  final Set<Marker> _markers2 = {
+    Marker(markerId:MarkerId("second_marker"), position: LatLng(39.2190, -76.1660), 
+    infoWindow: InfoWindow(title: "Marker 2", snippet: "test")),
+  };
 
   void _incrementCounter() {
     setState(() {
@@ -52,25 +56,30 @@ class _MyHomePageState extends State<MyHomePage> {
   Widget build(BuildContext context) {
     final List<Widget> pages = [
       // HOME TAB
-      Column(
+      Stack(
         children: [
-          Center(
-            child: Row(
-              mainAxisAlignment: MainAxisAlignment.center,
-              children: [
-              ],
-            ),
-          ),
-          ElevatedButton(
-            onPressed: () {
-              Navigator.push(
-                context,
-                MaterialPageRoute(
-                  builder: (context) => const SecondScreen(),
+          Image(image: AssetImage('assets/sunset.png'), fit: BoxFit.cover, width: double.infinity),
+          Column(
+            children: [
+              Center(
+                child: Row(
+                  mainAxisAlignment: MainAxisAlignment.center,
+                  children: [
+                  ],
                 ),
-              );
-            },
-            child: const Text('Open second screen'),
+              ),
+              ElevatedButton(
+                onPressed: () {
+                  Navigator.push(
+                    context,
+                    MaterialPageRoute(
+                      builder: (context) => const SecondScreen(),
+                    ),
+                  );
+                },
+                child: const Text('Open second screen'),
+              ),
+            ],
           ),
         ],
       ),
@@ -129,6 +138,18 @@ class _MyHomePageState extends State<MyHomePage> {
               onPressed: _incrementCounter,
               child: const Icon(Icons.add),
             ),
+            SizedBox(
+              height: 600,
+              child: GoogleMap(
+                initialCameraPosition: CameraPosition(
+                  target: LatLng(39.2090, -76.0660),
+                  zoom: 12,
+                ),
+                markers: _markers2,
+               // mapType: MapType.normal,
+               // zoomControlsEnabled: true,
+              ),
+            ),
           ],
         ),
       ),
@@ -160,6 +181,7 @@ class _MyHomePageState extends State<MyHomePage> {
           BottomNavigationBarItem(
             icon: FaIcon(FontAwesomeIcons.fish),
             label: 'fish 1',
+            //icon: ImageIcon(AssetImage('assets/sunset.png')),
           ),
           BottomNavigationBarItem(
             icon: Icon(Icons.set_meal),
@@ -179,14 +201,27 @@ class SecondScreen extends StatelessWidget {
   Widget build(BuildContext context) {
     return Scaffold(
       appBar: AppBar(
-        title: const Text('Second Screen'),
+        title: const Text('Login Page'),
       ),
       body: Center(
-        child: ElevatedButton(
-          onPressed: () {
-            Navigator.pop(context);
-          },
-          child: const Text('Go back!'),
+        child: Stack(
+          alignment: Alignment.center,
+          children: [
+            Image.asset('assets/sunset.png', fit: BoxFit.cover, width: double.infinity),
+            const Text(
+              'Welcome to the second screen!',
+              style: TextStyle(fontSize: 24, color: Colors.white),
+            ),
+            Positioned(
+              bottom: 24,
+              child: ElevatedButton(
+                onPressed: () {
+                  Navigator.pop(context);
+                },
+                child: const Text('Go back!'),
+              ),
+            ),
+          ],
         ),
       ),
     );
