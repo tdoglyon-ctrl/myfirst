@@ -12,7 +12,8 @@ class MyApp extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    return const MaterialApp(
+    return  MaterialApp(
+      theme: ThemeData(colorScheme: ColorScheme.fromSeed(seedColor: Colors.orange)),
       debugShowCheckedModeBanner: false,
       home: MyHomePage(),
     );
@@ -162,7 +163,7 @@ class _MyHomePageState extends State<MyHomePage> {
     return Scaffold(
       appBar: AppBar(
         title: const Text('1st screen'),
-        backgroundColor: Colors.blue,
+        //backgroundColor: Colors.blue,
       ),
 
       body: SingleChildScrollView(
@@ -329,7 +330,7 @@ class _SecondScreenState extends State<SecondScreen> {
     return Scaffold(
       appBar: AppBar(
         title: const Text('Account'),
-        backgroundColor: Colors.blue,
+        //backgroundColor: Colors.blue,
       ),
 
       body: Stack(
